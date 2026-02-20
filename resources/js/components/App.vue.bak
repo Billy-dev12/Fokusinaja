@@ -1,0 +1,459 @@
+<template>
+  <div class="min-h-screen w-screen bg-black text-white font-sans antialiased overflow-x-hidden overflow-y-auto">
+    <transition name="fade" mode="out-in">
+      <component 
+        :is="currentComponent" 
+        @login-success="handleLoginSuccess"
+        @register-success="handleLoginSuccess"
+        @go-register="currentView = 'register'"
+        @go-login="currentView = 'login'"
+        @mode-selected="handleModeSelection"
+        @finished="handleTransitionFinished"
+        @start-focus="handleStartFocus"
+        @skip="handleSkipSuggestion"
+        @create-task="handleAddTask"
+        @direct-mode-changed="handleDirectModeChanged"
+        @task-created="handleTaskCreated"
+        @logout="handleLogout"
+        @view-all-tasks="handleViewAllTasks"
+        @go-back="handleGoBack"
+        @update-user-stats="checkAuth(false)"
+        @select-task="handleSelectTask"
+        @add-task="handleAddTask"
+        @change-mode="handleChangeMode"
+        @open-theme-selector="showThemeModal = true"
+        @go-shop="currentView = 'shop'"
+        @update-user="checkAuth(false)"
+        :themeColor="currentMood?.color_hex"
+        :secondaryColor="secondaryColor"
+        :currentMoodId="currentMood?.id"
+        :user="currentUser"
+        :mood="currentMood"
+        :token="authToken"
+
+        :selectedTask="selectedTask"
+        :task="suggestedTask"
+        :mode="selectedMode"
+        :loading="loadingSuggestion"
+      />
+    </transition>
+    
+    <!-- Theme Selector Modal -->
+    <ThemeSelectorModal 
+      :show="showThemeModal"
+      :currentTheme="currentMood?.color_hex"
+      :userItems="currentUser?.shop_items || []"
+      :currentMode="selectedMode"
+      @close="showThemeModal = false"
+      @select-theme="handleSelectTheme"
+      @go-shop="handleGoShopFromModal"
+    />
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, watch } from 'vue';
+import axios from 'axios';
+import Login from './Login.vue';
+import ModeTransition from './ModeTransition.vue';
+import SuggestedTask from './SuggestedTask.vue';
+import Dashboard from './Dashboard.vue';
+import TasksPage from './TasksPage.vue';
+import Register from './Register.vue';
+import WelcomeState from './WelcomeState.vue';
+import CreateTaskPage from './CreateTaskPage.vue';
+import ShopPage from './ShopPage.vue';
+import ThemeSelectorModal from './ThemeSelectorModal.vue';
+import MoodSelector from './MoodSelector.vue'; // Keep as fallback/settings
+
+const currentView = ref('welcome'); // 'welcome' | 'transition' | 'suggestion' | 'login' | 'register' | 'dashboard' | 'tasks'
+const previousView = ref(null); // Memori navigasi: menyimpan halaman sebelumnya
+const selectedTask = ref(null);
+const suggestedTask = ref(null);
+const selectedMode = ref(localStorage.getItem('selected_mode') || null); // 'chill' | 'focus' | 'beast'
+const loadingSuggestion = ref(false);
+const directDashboardMode = ref(localStorage.getItem('direct_dashboard_mode') !== 'false'); // Default ON
+
+// Safely parse JSON
+let storedUser = null;
+try {
+    const rawUser = localStorage.getItem('auth_user');
+    if (rawUser && rawUser !== "undefined") {
+        storedUser = JSON.parse(rawUser);
+    }
+} catch (e) {
+    console.error('Failed to parse auth_user', e);
+    localStorage.removeItem('auth_user');
+}
+
+// Restore selectedTask from localStorage
+try {
+    const rawTask = localStorage.getItem('selected_task');
+    if (rawTask && rawTask !== "undefined") {
+        selectedTask.value = JSON.parse(rawTask);
+    }
+} catch (e) {
+    localStorage.removeItem('selected_task');
+}
+
+const currentUser = ref(storedUser);
+const authToken = ref(null);
+const rawToken = localStorage.getItem('auth_token');
+if (rawToken && rawToken !== 'undefined' && rawToken !== 'null') {
+    authToken.value = rawToken;
+} else {
+    localStorage.removeItem('auth_token');
+}
+const isCheckingAuth = ref(true); 
+const currentMood = ref(null);
+
+const currentComponent = computed(() => {
+    if (isCheckingAuth.value) return null;
+    if (currentView.value === 'login') return Login;
+    if (currentView.value === 'register') return Register;
+    if (currentView.value === 'welcome') return WelcomeState;
+    if (currentView.value === 'transition') return ModeTransition;
+    if (currentView.value === 'suggestion') return SuggestedTask;
+    if (currentView.value === 'dashboard') return Dashboard;
+    if (currentView.value === 'tasks') return TasksPage;
+    if (currentView.value === 'create-task') return CreateTaskPage;
+    if (currentView.value === 'shop') return ShopPage;
+    return WelcomeState; // Default fallback
+});
+
+// Language State Removed - defaults to ID
+// const currentLang = ref(localStorage.getItem('app_lang') || 'id'); 
+
+
+const secondaryColor = computed(() => '#3b82f6');
+
+// Persist selectedTask whenever it changes
+watch(selectedTask, (task) => {
+    if (task) {
+        localStorage.setItem('selected_task', JSON.stringify(task));
+    } else {
+        localStorage.removeItem('selected_task');
+    }
+}, { deep: true });
+
+// Persist currentView whenever it changes
+watch(currentView, (view) => {
+    localStorage.setItem('current_view', view);
+});
+
+// ---- New Flow Logic ----
+
+const handleModeSelection = async (mode, preserveTask = false) => {
+    selectedMode.value = mode;
+    localStorage.setItem('selected_mode', mode); // Persist mode
+    console.log('Mode selected:', mode);
+    
+    // Map mode to mood for background compatibility
+    let moodName = 'Fokus';
+    if (mode === 'chill') moodName = 'Santai';
+    if (mode === 'beast') moodName = 'Semangat';
+
+    // Auto-set mood in background
+    if (authToken.value) {
+        // await setMood(moodName); 
+    }
+
+    // Show Transition Screen
+    currentView.value = 'transition';
+    
+    // Fetch suggestion in background
+    fetchSuggestedTask(mode, preserveTask);
+};
+
+const handleTransitionFinished = () => {
+    // FIX: Check for empty tasks FIRST. 
+    // If no suggested task (meaning no tasks found or all completed), go to Create Task/Suggestion
+    // instead of forcing Dashboard.
+    if (!suggestedTask.value) {
+        currentView.value = 'create-task';
+        return;
+    }
+
+    if (directDashboardMode.value) {
+        // Mode Langsung: Langsung ke Dashboard (skip halaman saran)
+        currentView.value = 'dashboard';
+    } else {
+        currentView.value = 'suggestion';
+    }
+};
+
+const fetchSuggestedTask = async (mode, preserveTask = false) => {
+    loadingSuggestion.value = true;
+    try {
+        const res = await axios.get('/api/tasks', {
+             headers: { Authorization: `Bearer ${authToken.value}` }
+        });
+        
+        const tasks = res.data.data;
+        if (tasks && tasks.length > 0) {
+            let filtered = tasks.filter(t => t.status !== 'completed');
+            
+            if (mode === 'beast') {
+                filtered = filtered.sort((a,b) => (b.priority === 'urgent' ? 1 : -1));
+            } else if (mode === 'chill') {
+                filtered = filtered.sort((a,b) => (a.priority === 'low' ? 1 : -1));
+            }
+
+            suggestedTask.value = filtered[0] || null;
+            
+            // Direct Mode: Auto-set selectedTask agar Dashboard langsung punya tugas
+            // UNLESS preserveTask is true and we already have a task
+            if (directDashboardMode.value && filtered[0]) {
+                if (!preserveTask || !selectedTask.value) {
+                    selectedTask.value = filtered[0];
+                }
+            }
+        } else {
+            suggestedTask.value = null;
+            if (!preserveTask) {
+                selectedTask.value = null; // Tidak ada tugas → Dashboard tampilkan Empty State
+            }
+        }
+    } catch (e) {
+        console.error("Failed to fetch suggestion", e);
+    } finally {
+        loadingSuggestion.value = false;
+    }
+};
+
+const handleStartFocus = (task) => {
+    selectedTask.value = task;
+    currentView.value = 'dashboard';
+};
+
+const handleSkipSuggestion = () => {
+    currentView.value = 'tasks'; // Or go to task selector
+};
+
+// ---- Theme / Shop Logic ----
+const showThemeModal = ref(false);
+
+const handleGoShopFromModal = () => {
+    showThemeModal.value = false;
+    previousView.value = currentView.value;
+    currentView.value = 'shop';
+};
+
+const handleSelectTheme = (colorHex) => {
+    // Determine mood name from color or just use ID
+    // Backend expects 'mood_id'.
+    // Wait, ThemeSelector returns 'color'.
+    // I should update user's `custom_theme_color` or map color to existing Mood ID.
+    // Given the request "barang ini bisa membuka mode baru... mode custom",
+    // I should likely support custom color.
+    // But `user.current_mood_id` is foreign key.
+    // Does `Mood` table support custom?
+    // Or I add `custom_theme_color` column to users table (done in Step 1002).
+    // So I should save to `custom_theme_color`.
+    
+    // API needed to update theme.
+    // I'll reuse MoodController or create new endpoint.
+    // Let's assume MoodController store handles this or create new one.
+    // Actually, `MoodController::store` creates a Mood record.
+    updateTheme(colorHex);
+};
+
+const updateTheme = async (color) => {
+    try {
+        // Save as custom mood
+        await axios.post('/api/moods', {
+            name: 'Custom Theme',
+            color_hex: color,
+            icon: '🎨'
+        }, {
+             headers: { Authorization: `Bearer ${authToken.value}` }
+        });
+
+        // Also save as custom_theme_color on user profile
+        await axios.put('/api/user/profile', {
+            custom_theme_color: color
+        }, {
+            headers: { Authorization: `Bearer ${authToken.value}` }
+        });
+
+        // Refresh user to get new mood
+        await checkAuth(false);
+        showThemeModal.value = false;
+    } catch (e) {
+        console.error('Failed to update theme', e);
+    }
+};
+
+
+// ---- Authentication & Old Logic ----
+
+const handleLoginSuccess = async (data) => {
+    currentUser.value = data.user;
+    authToken.value = data.access_token;
+    
+    // Persist to localStorage
+    localStorage.setItem('auth_token', data.access_token);
+    localStorage.setItem('auth_user', JSON.stringify(data.user));
+
+    // If user has a mood from backend, use it
+    if (data.user?.current_mood) {
+        currentMood.value = data.user.current_mood;
+    }
+    
+    // Auto-detect: jika ada mode terakhir, langsung masuk
+    const lastMode = localStorage.getItem('selected_mode') || localStorage.getItem('last_mode');
+    if (lastMode) {
+        selectedMode.value = lastMode;
+        await autoRouteAfterAuth();
+    } else {
+        currentView.value = 'welcome';
+    }
+};
+
+// Fungsi untuk auto-route setelah auth berdasar ada/tidaknya tugas
+const autoRouteAfterAuth = async () => {
+    try {
+        const res = await axios.get('/api/tasks', {
+            headers: { Authorization: `Bearer ${authToken.value}` }
+        });
+        const tasks = res.data.data;
+        const pendingTasks = tasks ? tasks.filter(t => t.status !== 'completed') : [];
+        
+        if (pendingTasks.length > 0) {
+            // Ada tugas pending -> langsung Dashboard
+            selectedTask.value = pendingTasks[0];
+            currentView.value = 'dashboard';
+        } else {
+            // Tidak ada tugas (New Account) -> Welcome State
+            currentView.value = 'welcome';
+        }
+    } catch (e) {
+        console.error('Auto-route failed:', e);
+        currentView.value = 'create-task';
+    }
+};
+
+const handleViewAllTasks = () => {
+    previousView.value = currentView.value; // Simpan state sebelumnya
+    currentView.value = 'tasks';
+};
+
+const handleGoBack = () => {
+    // Kembali ke halaman sebelumnya (Dashboard / Welcome)
+    // Jika ada tugas aktif, prioritas kembali ke Dashboard
+    if (previousView.value === 'dashboard' || (selectedTask.value && selectedTask.value.id)) {
+        currentView.value = 'dashboard';
+    } else {
+        currentView.value = 'welcome';
+    }
+    previousView.value = null;
+};
+
+const handleSelectTask = (task) => {
+    selectedTask.value = task;
+    currentView.value = 'dashboard';
+};
+
+const handleAddTask = () => {
+    previousView.value = currentView.value; // Simpan 'dashboard'
+    currentView.value = 'create-task';
+};
+
+const handleChangeMode = (mode = null) => {
+    if (mode && typeof mode === 'string') {
+        // Direct switch from Dashboard Navbar
+        // Preserve current task
+        handleModeSelection(mode, true);
+    } else {
+        // From Sidebar or other places without specific mode -> Go to Welcome/Selection
+        selectedTask.value = null; // Opsional: reset task yang dipilih
+        currentView.value = 'welcome';
+    }
+};
+
+// Handler untuk toggle Direct Dashboard Mode dari Dashboard
+const handleDirectModeChanged = (val) => {
+    directDashboardMode.value = val;
+    localStorage.setItem('direct_dashboard_mode', val ? 'true' : 'false');
+};
+
+// Handler saat tugas baru dibuat dari CreateTaskPage
+const handleTaskCreated = (task) => {
+    selectedTask.value = task;
+    currentView.value = 'dashboard';
+};
+
+const handleLogout = () => {
+    currentUser.value = null;
+    authToken.value = '';
+    currentMood.value = null;
+    selectedTask.value = null;
+    
+    // Clear localStorage
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('auth_user');
+    localStorage.removeItem('selected_task');
+    localStorage.removeItem('current_view');
+    localStorage.removeItem('last_mode'); // Clear mode memory
+
+    currentView.value = 'login'; // Back to login, not welcome
+};
+
+const checkAuth = async (shouldRedirect = true) => {
+    if (authToken.value) {
+        try {
+            // Verify token with backend
+            const response = await axios.get('/api/user', {
+                headers: { Authorization: `Bearer ${authToken.value}` }
+            });
+            currentUser.value = response.data;
+            localStorage.setItem('auth_user', JSON.stringify(response.data));
+            
+            // Restore mood
+            if (response.data.current_mood) {
+                currentMood.value = response.data.current_mood;
+            }
+
+            if (shouldRedirect) {
+                const savedView = localStorage.getItem('current_view');
+                const lastMode = localStorage.getItem('selected_mode') || localStorage.getItem('last_mode');
+                
+                // Jika ada saved view yang valid, gunakan itu
+                if (savedView && savedView !== 'login' && savedView !== 'register') {
+                     currentView.value = savedView;
+                } else if (lastMode) {
+                    // Ada mode terakhir -> auto-route
+                    selectedMode.value = lastMode;
+                    await autoRouteAfterAuth();
+                } else {
+                    currentView.value = 'welcome';
+                }
+            }
+        } catch (error) {
+            console.error('Session expired or invalid:', error);
+            handleLogout();
+        }
+    } else {
+        // No token, start at login (or welcome/landing if publicly accessible)
+        currentView.value = 'login';
+    }
+    isCheckingAuth.value = false;
+};
+
+onMounted(() => {
+    checkAuth();
+});
+</script>
+
+<style>
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.5s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+</style>
+

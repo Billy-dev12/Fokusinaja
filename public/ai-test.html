@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test AI Puter.js</title>
+    <script src="https://js.puter.com/v2/"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            background: #3B82F6;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+
+        #result {
+            margin-top: 1rem;
+            white-space: pre-wrap;
+            background: #f3f4f6;
+            padding: 1rem;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Test AI Puter.js 🤖</h1>
+    <p>Karena API Backend limit, kita coba pakai Puter.js di frontend.</p>
+
+    <label>Masukkan Tugas:</label>
+    <textarea id="taskInput" placeholder="Contoh: Buat Rencana Studi Banding OSIS"></textarea>
+    <button onclick="askAI()">Pecah Tugas (Breakdown)</button>
+
+    <div id="result">Hasil akan muncul di sini...</div>
+
+    <script>
+        async function askAI() {
+            const task = document.getElementById('taskInput').value;
+            const resultDiv = document.getElementById('result');
+
+            if (!task) {
+                alert("Isi tugas dulu!");
+                return;
+            }
+
+            resultDiv.innerText = "Sedang berpikir... (Loading)";
+
+            try {
+                // Prompt engineering simple
+                const prompt = `Pecah tugas berikut menjadi 3-5 langkah kecil yang konkret: "${task}". Berikan jawaban langsung poin-poinnya saja.`;
+
+                // Call Puter.js
+                const response = await puter.ai.chat(prompt, { model: "gpt-4o-mini" });
+
+                // Gpt-4o-mini usually supported, or try gpt-3.5-turbo if fails. 
+                // User suggested gpt-5-nano but let's stick to standard first or what user sent.
+                // User sent: puter.ai.chat("...", { model: "gpt-5-nano" }) -> Let's use that.
+
+                resultDiv.innerText = response;
+                console.log(response);
+
+            } catch (error) {
+                console.error(error);
+                resultDiv.innerText = "Error: " + error.message;
+            }
+        }
+    </script>
+</body>
+
+</html>
