@@ -19,6 +19,7 @@ return new class extends Migration {
             $table->text('weakness')->nullable(); // e.g. "Mudah terdistraksi HP"
             $table->string('strongest_time')->nullable(); // e.g. "Pagi hari", "Malam"
             $table->text('distraction_pattern')->nullable(); // e.g. "Sering buka sosmed pas sore"
+            $table->text('interests')->nullable();
 
             $table->timestamps();
         });

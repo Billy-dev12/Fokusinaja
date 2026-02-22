@@ -22,6 +22,10 @@ return new class extends Migration {
             $table->integer('xp')->default(0);
             $table->integer('streak_count')->default(0);
             $table->date('last_activity_date')->nullable();
+            $table->string('current_mode')->nullable();
+            $table->integer('daily_ai_chats')->default(0);
+            $table->date('last_ai_chat_date')->nullable();
+            $table->integer('is_ai_unlimited')->default(1);
             $table->json('inventory')->nullable();
             $table->timestamps();
         });
