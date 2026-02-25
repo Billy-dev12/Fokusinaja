@@ -3,35 +3,45 @@
     <div v-if="show" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
       <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="$emit('close')"></div>
 
-      <div class="relative w-full max-w-md bg-zinc-900 border border-zinc-700/50 rounded-2xl shadow-2xl p-6 animate-scale-up">
-        <div class="flex items-center justify-between mb-5">
-          <h2 class="text-xl font-bold text-white flex items-center gap-2">🎨 Pilih Tema</h2>
-          <button @click="$emit('close')" class="text-zinc-400 hover:text-white transition-colors">✕</button>
+      <div class="relative w-full max-w-md max-h-[90vh] flex flex-col bg-zinc-900/95 backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl p-6 sm:p-8 animate-scale-up overflow-hidden">
+        <!-- Glow background -->
+        <div class="absolute -top-20 -right-20 w-40 h-40 rounded-full blur-[80px] opacity-20 pointer-events-none" :style="{ backgroundColor: 'var(--primary-clr)' }"></div>
+        <div class="absolute -bottom-10 -left-10 w-24 h-24 rounded-full blur-[60px] opacity-10 pointer-events-none" :style="{ backgroundColor: 'var(--primary-clr)' }"></div>
+
+        <div class="flex items-center justify-between mb-6 relative z-10 flex-shrink-0">
+          <h2 class="text-xl font-black text-white flex items-center gap-2">🎨 Pilih Tema</h2>
+          <button @click="$emit('close')" class="p-2 rounded-xl border border-white/5 bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white transition-all">✕</button>
         </div>
 
-        <!-- Color Picker (Only in Custom Mode) -->
-        <div v-if="isCustomMode" class="mb-5">
-          <p class="text-sm text-zinc-300 mb-3 font-medium">Pilih warna bebas:</p>
+        <!-- Scrollable Content Container -->
+        <div class="overflow-y-auto pr-1 no-scrollbar flex-1 relative z-10">
+
+        <!-- Color Selection (Only in Custom Mode) -->
+        <div v-if="isCustomMode" class="relative z-10">
+          <p class="text-xs text-zinc-500 uppercase tracking-widest mb-4 font-bold">Warna Identitasmu</p>
           
           <!-- Custom Color Picker Component -->
-          <ColorPicker v-model="pickedColor" />
-
-          <!-- Dark Color Warning -->
-          <div v-if="isTooBlack" class="mt-3 flex items-center gap-2 text-xs text-amber-400 bg-amber-400/10 border border-amber-400/20 rounded-xl px-3 py-2">
-            <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M12 9v4M12 17h.01"/>
-              <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-            </svg>
-            <span>Warna terlalu gelap! Pilih yang lebih terang biar keliatan di background hitam.</span>
+          <div class="p-4 rounded-2xl bg-black/40 border border-white/5 mb-2">
+            <ColorPicker v-model="pickedColor" />
           </div>
 
+          <!-- Dark Color Warning -->
+          <transition enter-active-class="transition duration-300" enter-from-class="opacity-0 -translate-y-2" enter-to-class="opacity-100 translate-y-0">
+            <div v-if="isTooBlack" class="mb-4 flex items-center gap-2.5 text-xs text-orange-400 bg-orange-400/10 border border-orange-400/20 rounded-xl px-3 py-2.5">
+              <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+              </svg>
+              <span class="font-medium">Warna terlalu gelap! Pilih yang lebih cerah ya.</span>
+            </div>
+          </transition>
+
           <!-- Quick Presets -->
-          <div class="flex gap-2.5 mt-4 flex-wrap">
+          <div class="grid grid-cols-5 gap-3 mb-6">
             <button 
               v-for="c in quickColors" :key="c"
               @click="pickedColor = c"
-              class="w-7 h-7 rounded-full border-2 transition-all hover:scale-110"
-              :class="pickedColor === c ? 'border-white scale-110' : 'border-transparent'"
+              class="aspect-square rounded-xl border-2 transition-all duration-300 hover:scale-110 active:scale-95 shadow-lg"
+              :class="pickedColor === c ? 'border-white ring-4 ring-white/10' : 'border-black/20'"
               :style="{ backgroundColor: c }"
             ></button>
           </div>
@@ -39,29 +49,48 @@
           <button 
             @click="applyCustomColor"
             :disabled="isTooBlack"
-            class="mt-5 w-full py-3 rounded-xl font-bold text-white transition-all hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
-            :style="{ backgroundColor: isTooBlack ? '#52525b' : pickedColor }"
+            class="w-full py-4 rounded-2xl font-black text-sm uppercase tracking-widest transition-all duration-300 active:scale-95 disabled:grayscale disabled:opacity-30 shadow-xl"
+            :style="{ 
+              background: isTooBlack ? '#3f3f46' : `linear-gradient(135deg, ${pickedColor}, ${pickedColor}dd)`,
+              color: '#000',
+              boxShadow: isTooBlack ? 'none' : `0 8px 30px -5px ${pickedColor}50`
+            }"
           >
-            ✨ Terapkan Warna Ini
+            Terapkan Tema ✨
           </button>
         </div>
 
         <!-- Locked State (Not in Custom Mode) -->
-        <div v-else class="text-center py-6">
-          <div class="text-5xl mb-4">🔒</div>
-          <h3 class="text-lg font-bold text-white mb-2">Custom Mode Diperlukan</h3>
-          <p class="text-sm text-zinc-400 mb-4">
-            Untuk menggunakan Color Picker, aktifkan <strong class="text-amber-400">Custom Mode</strong> terlebih dahulu dari navbar.
+        <div v-else class="text-center py-8 relative z-10">
+          <div class="w-24 h-24 mx-auto mb-6 rounded-3xl bg-zinc-800/50 flex items-center justify-center text-4xl shadow-inner relative">
+            <div class="absolute -inset-2 rounded-[2rem] border border-white/5 animate-pulse"></div>
+            🔒
+          </div>
+          <h3 class="text-xl font-black text-white mb-2">Tema Terkunci</h3>
+          <p class="text-zinc-400 mb-8 leading-relaxed">
+            Aktifkan <span class="font-bold text-white">Custom Mode</span> terlebih dahulu untuk mengubah warna sesukamu.
           </p>
-          <p v-if="isCustomLocked" class="text-xs text-zinc-500 mb-4">
-            Belum punya Custom Mode? <strong class="text-amber-400">Beli di Toko</strong> (500 Koin).
-          </p>
+          
+          <div v-if="isCustomLocked" class="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/10 mb-8">
+            <p class="text-xs text-amber-500/80 font-medium">
+              Kamu Belum memiliki fitur "Unlock Custom Theme".
+            </p>
+            <button 
+              @click="$emit('go-shop')"
+              class="mt-3 w-full py-3 rounded-xl bg-amber-500 text-black font-black text-sm uppercase tracking-widest transition-all hover:scale-105 active:scale-95 shadow-lg shadow-amber-500/20"
+            >
+              🛒 Beli di Toko (500 🪙)
+            </button>
+          </div>
+          
           <button 
-            @click="$emit('go-shop')"
-            class="w-full py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-medium transition-all flex items-center justify-center gap-2"
+            v-else
+            @click="$emit('close')"
+            class="w-full py-3.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white font-bold transition-all transition-all duration-300"
           >
-            🛍️ Buka Toko
+            Tutup
           </button>
+        </div>
         </div>
       </div>
     </div>

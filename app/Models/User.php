@@ -22,11 +22,14 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'google_id',
+        'avatar',
         'current_mood_id',
         'level',
         'xp',
         'f_coins',
         'custom_theme_color',
+        'inventory',
         'current_mode',
         'daily_ai_chats',
         'last_ai_chat_date',
@@ -124,6 +127,8 @@ class User extends Authenticatable
     {
         return $this->hasMany(UserItem::class);
     }
+
+
 
     public function addXp(int $amount)
     {

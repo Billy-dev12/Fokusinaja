@@ -32,19 +32,48 @@ class AIClient
         }
 
         try {
-            $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $apiKey,
-                'HTTP-Referer' => env('APP_URL', 'http://localhost'),
-                'Content-Type' => 'application/json',
-            ])->timeout($timeout)->post($baseUrl, [
-                        'model' => $model,
-                        'messages' => $messages,
-                        'temperature' => $temperature,
-                        'max_tokens' => $maxTokens,
-                    ]);
+            // Detect Gemini
+            $isGemini = str_contains($baseUrl, 'generativelanguage.googleapis.com');
 
-            if ($response->successful()) {
-                return $response->json();
+            if ($isGemini) {
+                // Gemini Format
+                $response = Http::withHeaders([
+                    'Content-Type' => 'application/json',
+                    'x-goog-api-key' => $apiKey,
+                ])->timeout($timeout)->post($baseUrl, [
+                            'contents' => $this->mapMessagesToGemini($messages),
+                            'generationConfig' => [
+                                'temperature' => $temperature,
+                                'maxOutputTokens' => $maxTokens,
+                            ],
+                        ]);
+
+                if ($response->successful()) {
+                    return $this->mapGeminiToUnified($response->json());
+                }
+            } else {
+                // OpenAI / Compatible Format
+                $response = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $apiKey,
+                    'HTTP-Referer' => env('APP_URL', 'http://localhost'),
+                    'Content-Type' => 'application/json',
+                ])->timeout($timeout)->post($baseUrl, [
+                            'model' => $model,
+                            'messages' => $messages,
+                            'temperature' => $temperature,
+                            'max_tokens' => $maxTokens,
+                        ]);
+
+                if ($response->successful()) {
+                    $data = $response->json();
+
+                    // Extract reasoning if available
+                    if (isset($data['choices'][0]['message']['reasoning_content'])) {
+                        $data['reasoning_content'] = $data['choices'][0]['message']['reasoning_content'];
+                    }
+
+                    return $data;
+                }
             }
 
             Log::error("AI API Error: " . $response->body());
@@ -54,5 +83,40 @@ class AIClient
             Log::error("AI Client Exception: " . $e->getMessage());
             throw $e;
         }
+    }
+
+    private function mapMessagesToGemini(array $messages): array
+    {
+        $geminiMessages = [];
+        foreach ($messages as $msg) {
+            $role = ($msg['role'] === 'user' || $msg['role'] === 'system') ? 'user' : 'model';
+            $geminiMessages[] = [
+                'role' => $role,
+                'parts' => [['text' => $msg['content']]],
+            ];
+        }
+        return $geminiMessages;
+    }
+
+    private function mapGeminiToUnified(array $geminiData): array
+    {
+        $parts = $geminiData['candidates'][0]['content']['parts'] ?? [];
+        $text = "";
+        foreach ($parts as $part) {
+            $text .= $part['text'] ?? "";
+        }
+
+        return [
+            'choices' => [
+                [
+                    'message' => [
+                        'content' => $text,
+                    ],
+                ],
+            ],
+            'usage' => [
+                'total_tokens' => $geminiData['usageMetadata']['totalTokenCount'] ?? 0,
+            ],
+        ];
     }
 }

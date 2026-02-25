@@ -212,7 +212,8 @@ class AIService
 
         try {
             $messages = $this->promptBuilder->buildRichContextPrompt($context, $userMessage);
-            $data = $this->client->sendRequest($config, $messages, 0.7, 500);
+            // Increased from 500 to 2048 for more detailed responses
+            $data = $this->client->sendRequest($config, $messages, 0.7, 2048);
 
             return $data['choices'][0]['message']['content'] ?? "Maaf, saya tidak bisa menjawab saat ini.";
         } catch (\Exception $e) {

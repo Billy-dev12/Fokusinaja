@@ -176,7 +176,6 @@ class TaskController extends Controller
                 'medium' => 10,
                 default => 5,
             };
-
             // Apply Double XP (Coins usually not doubled unless specified)
             if ($user->hasItem('double_xp')) {
                 $user->useItem('double_xp');
@@ -378,6 +377,7 @@ class TaskController extends Controller
                 $user->useItem('double_xp');
                 $xpChange *= 2;
             }
+
 
             $user->addXp($xpChange);
             $user->f_coins += $coinChange;

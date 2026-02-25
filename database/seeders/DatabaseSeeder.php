@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             MoodSeeder::class,
             ShopItemSeeder::class,
             BadgeSeeder::class,
+            FokusinAjaCompleteSeeder::class,
         ]);
     }
 }

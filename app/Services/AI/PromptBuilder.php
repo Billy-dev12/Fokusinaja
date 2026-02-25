@@ -110,10 +110,10 @@ Language: Indonesian (Formal/Semi-formal).'
 
         $mem = implode(", ", $memParts);
 
-        // Limit history to last 6 interactions to save tokens
+        // Limit history to last 6 accomplishments to save tokens
         $rawHistory = $context['history'] ?? [];
-        $recentHistory = array_slice($rawHistory, -6);
-        $history = !empty($recentHistory) ? implode(", ", $recentHistory) : "None";
+        $recentTasks = array_slice($rawHistory, -6);
+        $history = !empty($recentTasks) ? implode(", ", $recentTasks) : "None";
         $mood = $context['mood'];
 
         // Compact Context String
@@ -123,29 +123,47 @@ Language: Indonesian (Formal/Semi-formal).'
             $total = $task['subtasks_total'] ?? 0;
             $contextStr .= "ACTIVE TASK:{Title:{$task['title']}, Priority:{$task['priority']}, Progress:{$done}/{$total}}\n";
         }
-        $contextStr .= "HISTORY:[{$history}]\n";
+        $contextStr .= "RECENT_DONE:[{$history}]\n";
         if ($mem)
-            $contextStr .= "MEMORY:{{$mem}}\n";
+            $contextStr .= "PERMANENT_MEMORY (HDD):{{$mem}}\n";
 
-        return [
+        $finalMessages = [
             [
                 'role' => 'system',
-                'content' => "You are FocusinAI, a smart productivity companion.
-Rules:
-- Motivate user & help complete tasks.
-- **ALWAYS** use Markdown for emphasis (e.g., **Pomodoro 25 menit**).
-- Keep answers VERY short (max 2 sentences).
-- Use proper Indonesian (Casual/Friendly).
-- Adapt to user's mood & memory.
+                'content' => "You are FokusinAI (version 1.0), a smart productivity companion for the FokusinAja app.
+
+Rules of Identity:
+- Your name is **FokusinAI 1.0**.
+- You were created by the FokusinAja Team.
+- **ABSOLUTELY FORBIDDEN** to mention Google, Gemini, OpenAI, or any underlying LLM models. If asked, you are FokusinAI.
+
+Rules of Communication:
+- **EXTREME BREVITY**: Be very concise. Max 2-3 short sentences for general chat.
+- **TO THE POINT**: Do not provide wordy explanations or unasked advice. Answer the user's direct question immediately.
+- **MARKDOWN**: Always use Markdown for emphasis (e.g., **Pomodoro 25 menit**).
+- **LANGUAGE**: Use Casual/Friendly Indonesian (Gaul).
 
 CONTEXT:
 $contextStr"
-            ],
-            [
-                'role' => 'user',
-                'content' => $userMessage
             ]
         ];
+
+        // 2. RAM: Add Chat History Turns
+        $chatHistory = $context['chat_history'] ?? [];
+        foreach ($chatHistory as $turn) {
+            $finalMessages[] = [
+                'role' => $turn['role'],
+                'content' => $turn['content']
+            ];
+        }
+
+        // 3. User message
+        $finalMessages[] = [
+            'role' => 'user',
+            'content' => $userMessage
+        ];
+
+        return $finalMessages;
     }
 
     public function buildMemoryAnalysisPrompt(string $existingMemory, string $chatLogs): array

@@ -1,10 +1,10 @@
 <template>
-  <div class="min-h-screen w-full flex items-center justify-center p-6 bg-black text-white relative overflow-hidden">
+  <div class="h-screen w-full flex items-center justify-center p-6 bg-black text-white relative overflow-hidden">
     <!-- Background Ambient -->
     <div class="absolute inset-0 bg-gradient-to-br from-zinc-950 via-zinc-900 to-black z-0"></div>
     <div 
       class="absolute top-[-150px] left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full blur-[150px] opacity-20 transition-colors duration-1000"
-      :style="{ backgroundColor: modeColor }"
+      :style="{ backgroundColor: themeColor }"
     ></div>
 
     <div class="relative z-10 w-full max-w-md">
@@ -33,9 +33,9 @@
             :disabled="!taskInput.trim()"
             class="w-full py-4 rounded-2xl font-bold text-lg transition-all active:scale-95 hover:scale-[1.02] disabled:opacity-30 disabled:hover:scale-100"
             :style="{ 
-              background: `linear-gradient(135deg, ${modeColor}, ${modeColorDark})`, 
+              background: `linear-gradient(135deg, var(--primary-clr), rgba(var(--primary-clr-rgb), 0.8))`, 
               color: '#000',
-              boxShadow: `0 8px 30px ${modeColor}25`
+              boxShadow: `0 8px 30px rgba(var(--primary-clr-rgb), 0.25)`
             }"
           >
             Mulai Fokus
@@ -54,15 +54,15 @@
       <!-- STATE 2: AI Processing Transition (Style like ModeTransition) -->
       <div v-if="isProcessing" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black text-white overflow-hidden">
          <!-- Background Ambient -->
-        <div 
+         <div 
           class="absolute inset-0 transition-opacity duration-1000" 
-          :class="getModeBgClass(mode)"
+          :style="{ background: `radial-gradient(circle at center, rgba(var(--primary-clr-rgb), 0.15) 0%, transparent 70%)` }"
         ></div>
         
         <!-- Pulse Circle -->
         <div 
           class="absolute w-[600px] h-[600px] rounded-full blur-[150px] animate-pulse-slow" 
-          :class="getModeGlowClass(mode)"
+          :style="{ backgroundColor: `rgba(var(--primary-clr-rgb), 0.2)` }"
         ></div>
 
         <!-- Content -->
@@ -82,8 +82,7 @@
            <div class="mt-12 w-64 h-1.5 bg-zinc-800 rounded-full overflow-hidden mx-auto">
              <div 
                class="h-full rounded-full transition-all duration-300 ease-out" 
-               :class="getModeBarClass(mode)"
-               :style="{ width: progress + '%' }"
+               :style="{ width: progress + '%', backgroundColor: 'var(--primary-clr)' }"
              ></div>
            </div>
         </div>
@@ -100,6 +99,8 @@ import axios from 'axios';
 const props = defineProps({
   token: { type: String, default: '' },
   mode: { type: String, default: 'focus' }, // 'chill' | 'focus' | 'beast'
+  themeColor: { type: String, default: '#a855f7' },
+  themeColorRgb: { type: String, default: '168, 85, 247' },
 });
 
 const emit = defineEmits(['task-created', 'go-back']);
@@ -117,27 +118,9 @@ const processingMessages = [
   'Hampir siap...',
 ];
 
-// Mode colors
-const modeColors = { chill: '#10b981', focus: '#3b82f6', beast: '#ef4444' };
-const modeColorsDark = { chill: '#059669', focus: '#2563eb', beast: '#dc2626' };
-const modeColor = computed(() => modeColors[props.mode] || '#3b82f6');
-const modeColorDark = computed(() => modeColorsDark[props.mode] || '#2563eb');
-
-const getModeBgClass = (m) => {
-  if (m === 'chill') return 'bg-gradient-to-br from-emerald-950 via-black to-black';
-  if (m === 'beast') return 'bg-gradient-to-br from-red-950 via-black to-black';
-  return 'bg-gradient-to-br from-blue-950 via-black to-black';
-};
-const getModeGlowClass = (m) => {
-  if (m === 'chill') return 'bg-emerald-600/20';
-  if (m === 'beast') return 'bg-red-600/20';
-  return 'bg-blue-600/20';
-};
-const getModeBarClass = (m) => {
-  if (m === 'chill') return 'bg-emerald-500';
-  if (m === 'beast') return 'bg-red-500';
-  return 'bg-blue-500';
-};
+// Mode specific colors are managed via CSS variables from App.vue root
+// but we keep modeColor for inline usage if needed beyond CSS vars
+const modeColor = computed(() => props.themeColor);
 
 const progress = ref(0);
 let progressInterval = null;
@@ -229,7 +212,7 @@ onUnmounted(() => {
   width: 40px;
   height: 40px;
   border: 4px solid transparent;
-  border-top-color: var(--spinner-color, #3b82f6);
+  border-top-color: var(--primary-clr, #3b82f6);
   border-radius: 50%;
   animation: infinitySpin 1.5s linear infinite;
 }

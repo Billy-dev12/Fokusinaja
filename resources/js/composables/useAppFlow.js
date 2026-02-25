@@ -74,6 +74,15 @@ export function useAppFlow() {
         beast: '#ef4444'
     };
 
+    const hexToRgb = (hex) => {
+        const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+        return result ? {
+            r: parseInt(result[1], 16),
+            g: parseInt(result[2], 16),
+            b: parseInt(result[3], 16)
+        } : null;
+    };
+
     const themeColor = computed(() => {
         // Default to purple for login/register/welcome
         if (!authToken.value || ['login', 'register', 'welcome'].includes(currentView.value)) {
@@ -83,6 +92,11 @@ export function useAppFlow() {
             return currentUser.value?.custom_theme_color || '#a855f7';
         }
         return modeColors[selectedMode.value] || currentMood.value?.color_hex || '#3b82f6';
+    });
+
+    const themeColorRgb = computed(() => {
+        const rgb = hexToRgb(themeColor.value);
+        return rgb ? `${rgb.r}, ${rgb.g}, ${rgb.b}` : '168, 85, 247';
     });
 
     // ---- Watchers ----
@@ -399,6 +413,7 @@ export function useAppFlow() {
         currentMood,
         showThemeModal,
         themeColor,
+        themeColorRgb,
 
         // Computed
         currentComponent,

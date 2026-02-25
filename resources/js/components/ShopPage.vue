@@ -1,7 +1,7 @@
 <template>
   <div class="min-h-screen bg-black text-white relative overflow-hidden">
     <!-- Background (Similar to TasksPage) -->
-    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full blur-[140px] opacity-15 pointer-events-none" style="background-color: #f59e0b"></div>
+    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full blur-[140px] opacity-15 pointer-events-none" :style="{ backgroundColor: 'var(--primary-clr)' }"></div>
 
     <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
       
@@ -19,11 +19,12 @@
           <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Toko Item 🛍️</h1>
         </div>
 
-        <!-- Coin Balance -->
-        <div class="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 w-full sm:w-auto">
-          <span class="text-xl">🪙</span>
-          <span class="text-lg font-bold text-amber-400">{{ (userCoins || 0).toLocaleString() }} F-Coins</span>
-        </div>
+      <!-- Coin Balance -->
+      <div class="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border w-full sm:w-auto overflow-hidden relative" :style="{ backgroundColor: 'rgba(var(--primary-clr-rgb), 0.1)', borderColor: 'rgba(var(--primary-clr-rgb), 0.2)' }">
+        <div class="absolute inset-0 opacity-10 animate-pulse" :style="{ background: 'radial-gradient(circle at center, var(--primary-clr), transparent)' }"></div>
+        <span class="text-xl relative z-10">🪙</span>
+        <span class="text-lg font-bold relative z-10" :style="{ color: 'var(--primary-clr)' }">{{ (userCoins || 0).toLocaleString() }} F-Coins</span>
+      </div>
       </header>
 
       <!-- Loading -->
@@ -42,8 +43,10 @@
         <div 
           v-for="item in items" 
           :key="item.id"
-          class="group relative bg-zinc-900/30 border border-zinc-800/50 hover:border-amber-500/30 rounded-3xl p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-amber-500/10 flex flex-col items-center text-center"
+          class="group relative bg-zinc-900/30 border border-zinc-800/50 rounded-3xl p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl flex flex-col items-center text-center overflow-hidden"
+          :style="{ '--hover-border': 'var(--primary-clr)', '--hover-shadow': 'rgba(var(--primary-clr-rgb), 0.15)' }"
         >
+          <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-transparent group-hover:to-[rgba(var(--primary-clr-rgb),0.05)] transition-all duration-500"></div>
           <!-- Icon/Image Placeholder -->
           <div class="w-20 h-20 rounded-2xl bg-zinc-800/50 flex items-center justify-center text-4xl mb-6 group-hover:scale-110 transition-transform duration-300 shadow-inner">
              {{ getItemIcon(item.type) }}
@@ -52,8 +55,8 @@
           <h3 class="text-2xl font-bold mb-3">{{ item.name }}</h3>
           <p class="text-sm text-zinc-400 mb-8 min-h-[40px] leading-relaxed">{{ item.description }}</p>
 
-          <div class="w-full flex flex-col items-center gap-4 mt-auto">
-            <div class="flex items-center gap-2 text-amber-400 font-bold text-xl px-4 py-2 bg-amber-400/5 rounded-xl border border-amber-400/10">
+          <div class="w-full flex flex-col items-center gap-4 mt-auto relative z-10">
+            <div class="flex items-center gap-2 font-bold text-xl px-4 py-2 bg-zinc-800/50 rounded-xl border border-white/5" :style="{ color: 'var(--primary-clr)' }">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
                     <circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.2"/>
                     <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -65,8 +68,12 @@
             <button 
               @click="buyItem(item)"
               :disabled="userCoins < item.price || processing"
-              class="w-full py-3.5 rounded-xl text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-widest"
-              :class="userCoins >= item.price ? 'bg-amber-500 hover:bg-amber-600 text-black shadow-lg shadow-amber-500/20' : 'bg-zinc-800 text-zinc-500'"
+              class="w-full py-3.5 rounded-xl text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-widest hover:scale-[1.02] active:scale-95"
+              :class="userCoins >= item.price ? 'text-black shadow-lg' : 'bg-zinc-800 text-zinc-500'"
+              :style="userCoins >= item.price ? { 
+                background: 'linear-gradient(135deg, var(--primary-clr), rgba(var(--primary-clr-rgb), 0.8))',
+                boxShadow: '0 8px 25px -5px rgba(var(--primary-clr-rgb), 0.4)'
+              } : {}"
             >
               {{ processing ? 'Memproses...' : (userCoins >= item.price ? 'Beli Sekarang' : 'Koin Tidak Cukup') }}
             </button>

@@ -12,47 +12,40 @@
 
       <!-- ===== 1. HEADER MOTIVASI ===== -->
       <header class="mb-8 animate-fade-up">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div class="flex items-center gap-3 sm:gap-4">
             <button 
               @click="$emit('go-back')"
-              class="text-zinc-500 hover:text-white transition-colors p-3 rounded-xl hover:bg-zinc-800/50 group"
+              class="text-zinc-500 hover:text-white transition-colors p-2.5 sm:p-3 rounded-xl hover:bg-zinc-800/50 group"
               title="Kembali"
             >
-              <svg class="w-6 h-6 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6 group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
               </svg>
             </button>
             <div>
-              <h1 class="text-3xl font-bold tracking-tight flex items-center gap-2">
-                <span class="bg-gradient-to-r bg-clip-text text-transparent" :style="{ backgroundImage: `linear-gradient(135deg, #fff 0%, ${moodColor} 100%)` }">Riwayat Perjalananmu</span>
-                <span class="text-2xl">📜</span>
+              <h1 class="text-2xl sm:text-3xl font-bold tracking-tight flex items-center gap-2">
+                <span class="bg-gradient-to-r bg-clip-text text-transparent" :style="{ backgroundImage: `linear-gradient(135deg, #fff 0%, ${moodColor} 100%)` }">Riwayat</span>
+                <span class="hidden sm:inline text-2xl">📜</span>
               </h1>
-              <p class="text-zinc-500 text-sm mt-1 italic">"Setiap langkah kecil = progress besar."</p>
+              <p class="text-zinc-500 text-[11px] sm:text-sm mt-0.5 italic">"Setiap langkah kecil = progress besar."</p>
             </div>
           </div>
           
-          <!-- Coin Balance (Opens Shop) -->
-          <button 
-            @click="$emit('go-shop')"
-            class="mr-2 text-amber-400 hover:text-amber-300 text-sm px-3 py-2 rounded-xl hover:bg-zinc-800/50 border border-zinc-800/50 font-bold transition-all flex items-center gap-2"
-          >
-            <span class="text-lg">🪙</span>
-            <span>{{ user.f_coins || 0 }}</span>
-          </button>
-
-          <!-- Theme Selector (Replaces Language Toggle) -->
-          <button 
-            @click="$emit('open-theme-selector')"
-            class="text-zinc-400 hover:text-white text-sm px-3 py-2 rounded-xl hover:bg-zinc-800/50 border border-zinc-800/50 font-medium transition-all flex items-center gap-2"
-          >
-            <span class="text-lg">🎨</span>
-            <span class="hidden sm:inline">Tema</span>
-          </button>
+          <div class="flex items-center justify-between sm:justify-end gap-3">
+            <!-- Coin Balance (Mobile friendly) -->
+            <button 
+              @click="$emit('go-shop')"
+              class="text-amber-400 hover:text-amber-300 text-xs sm:text-sm px-3 py-2 rounded-xl hover:bg-zinc-800/50 border border-zinc-800/50 font-bold transition-all flex items-center gap-2"
+            >
+              <span class="text-base sm:text-lg">🪙</span>
+              <span>{{ user.f_coins || 0 }}</span>
+            </button>
+          </div>
         </div>
 
         <!-- Search & Filter Bar -->
-        <div class="flex gap-3 items-center">
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
           <div class="flex-1 relative">
             <svg class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -64,7 +57,7 @@
               placeholder="Cari misi..."
             />
           </div>
-          <div class="w-40">
+          <div class="w-full sm:w-40">
             <CustomSelect
               v-model="activeFilter"
               :options="statusFilters"
@@ -77,18 +70,18 @@
 
       <!-- ===== 2. STATS SNAPSHOT ===== -->
       <div class="mb-8 animate-fade-up" style="animation-delay: 0.1s;">
-        <div class="flex items-center gap-3 flex-wrap">
-          <div class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500/10 border border-orange-500/20">
-            <span class="text-base">🔥</span>
-            <span class="text-sm font-bold text-orange-400">Streak {{ streakDays }} hari</span>
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div class="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-orange-500/10 border border-orange-500/20">
+            <span class="text-sm sm:text-base">🔥</span>
+            <span class="text-[12px] sm:text-sm font-bold text-orange-400">Streak {{ streakDays }} hari</span>
           </div>
-          <div class="flex items-center gap-2 px-4 py-2.5 rounded-xl border" :style="{ backgroundColor: moodColor + '10', borderColor: moodColor + '20' }">
-            <span class="text-base">⭐</span>
-            <span class="text-sm font-bold" :style="{ color: moodColor }">XP +{{ totalXpEarned }}</span>
+          <div class="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border" :style="{ backgroundColor: moodColor + '10', borderColor: moodColor + '20' }">
+            <span class="text-sm sm:text-base">⭐</span>
+            <span class="text-[12px] sm:text-sm font-bold" :style="{ color: moodColor }">XP +{{ totalXpEarned }}</span>
           </div>
-          <div class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-            <span class="text-base">✅</span>
-            <span class="text-sm font-bold text-emerald-400">{{ completedTasks.length }} selesai</span>
+          <div class="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+            <span class="text-sm sm:text-base">✅</span>
+            <span class="text-[12px] sm:text-sm font-bold text-emerald-400">{{ completedTasks.length }} selesai</span>
           </div>
         </div>
       </div>
@@ -128,14 +121,13 @@
 
         <!-- Timeline Groups -->
         <div v-else class="relative">
-          <!-- Vertical Timeline Line -->
-          <div class="absolute left-[22px] top-2 bottom-2 w-[3px] rounded-full" :style="{ backgroundColor: moodColor + '15' }"></div>
+          <div class="absolute left-[18px] sm:left-[22px] top-2 bottom-2 w-[2px] sm:w-[3px] rounded-full" :style="{ backgroundColor: moodColor + '15' }"></div>
 
           <div v-for="(group, gIdx) in timelineGroups" :key="group.label" class="mb-8 last:mb-0">
             <!-- Date Group Header -->
-            <div class="flex items-center gap-4 mb-4 relative z-10">
+            <div class="flex items-center gap-3 sm:gap-4 mb-4 relative z-10">
               <div 
-                class="w-[46px] h-[46px] rounded-full flex items-center justify-center text-lg font-bold flex-shrink-0 border-[3px] transition-all"
+                class="w-[38px] h-[38px] sm:w-[46px] sm:h-[46px] rounded-full flex items-center justify-center text-sm sm:text-lg font-bold flex-shrink-0 border-2 sm:border-[3px] transition-all"
                 :class="group.isToday ? 'animate-node-glow' : ''"
                 :style="{ 
                   backgroundColor: group.isToday ? moodColor + '25' : '#18181b', 
@@ -147,20 +139,20 @@
                 {{ group.isToday ? '◉' : '●' }}
               </div>
               <div>
-                <h3 class="text-base font-bold" :style="{ color: group.isToday ? moodColor : '#d4d4d8' }">{{ group.label }}</h3>
-                <p class="text-[11px] text-zinc-500">{{ group.tasks.length }} tugas</p>
+                <h3 class="text-sm sm:text-base font-bold" :style="{ color: group.isToday ? moodColor : '#d4d4d8' }">{{ group.label }}</h3>
+                <p class="text-[10px] sm:text-[11px] text-zinc-500">{{ group.tasks.length }} tugas</p>
               </div>
             </div>
 
             <!-- Motivational Microcopy (between groups) -->
-            <div v-if="gIdx === 0 && completedTasks.length > 1" class="ml-12 mb-4">
-              <span class="text-xs text-zinc-500 italic inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900/30 border border-zinc-800/30">
+            <div v-if="gIdx === 0 && completedTasks.length > 1" class="ml-10 sm:ml-12 mb-4">
+              <span class="text-[10px] sm:text-xs text-zinc-500 italic inline-flex items-center gap-1.5 px-2.5 sm:py-1.5 rounded-lg bg-zinc-900/30 border border-zinc-800/30">
                 ✨ {{ motivationalCopy }}
               </span>
             </div>
 
             <!-- Task Cards in this group -->
-            <transition-group name="list" tag="div" class="space-y-3 ml-14">
+            <transition-group name="list" tag="div" class="space-y-3 ml-10 sm:ml-14">
               <div 
                 v-for="(task, tIdx) in group.tasks" 
                 :key="task.id"
@@ -191,108 +183,104 @@
                 </div>
 
                 <!-- Task Row -->
-                <div class="flex items-center gap-4 px-5 py-4">
-                  <!-- Expand -->
-                  <button 
-                    v-if="task.subtasks && task.subtasks.length > 0"
-                    @click="toggleExpand(task)"
-                    class="text-zinc-500 hover:text-white transition-all flex-shrink-0 duration-200"
-                    :class="{ 'rotate-90': task.expanded }"
-                  >
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                  </button>
-                  <div v-else class="w-5 flex-shrink-0"></div>
-
-                  <!-- State Icon -->
-                  <div class="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-sm"
-                    :class="taskStateClass(task)"
-                  >
-                    {{ taskStateIcon(task) }}
-                  </div>
-
-                  <!-- Checkbox -->
-                  <button 
-                    @click="toggleTask(task)"
-                    class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all flex-shrink-0 hover:scale-110 active:scale-90 check-btn"
-                    :style="{ 
-                      borderColor: task.completed ? moodColor : '#52525b',
-                      backgroundColor: task.completed ? moodColor : 'transparent',
-                      boxShadow: task.completed ? `0 0 10px ${moodColor}30` : 'none'
-                    }"
-                  >
-                    <span v-if="task.completed" class="text-black text-xs font-bold check-mark">✓</span>
-                  </button>
-
-                  <!-- Title + Progress -->
-                  <div class="flex-1 min-w-0">
-                    <span 
-                      class="text-base font-medium block transition-all truncate"
-                      :class="task.completed ? 'line-through text-zinc-600' : 'text-zinc-200'"
-                    >{{ task.title }}</span>
-                    <!-- Deadline badge -->
-                    <span 
-                      v-if="task.deadline && !task.completed"
-                      class="text-[10px] text-zinc-500 mr-2 inline-flex items-center gap-1"
-                    >
-                      📅 {{ formatDeadline(task.deadline) }}
-                    </span>
-                    <!-- Inline Progress Bar (████░░ style) -->
-                    <div v-if="task.subtasks && task.subtasks.length > 0" class="flex items-center gap-2 mt-1">
-                      <div class="flex items-center gap-0.5 text-[11px] font-mono leading-none">
-                        <span v-for="i in task.subtasks.length" :key="i" 
-                          :style="{ color: i <= completedSubtaskCount(task) ? moodColor : '#3f3f46' }"
-                        >█</span>
-                      </div>
-                      <span class="text-[11px] font-semibold" :style="{ color: subtaskProgress(task) >= 100 ? '#22c55e' : moodColor }">{{ Math.round(subtaskProgress(task)) }}%</span>
-                      <span class="text-[11px] text-zinc-600">{{ completedSubtaskCount(task) }} / {{ task.subtasks.length }} langkah</span>
-                    </div>
-                  </div>
-
-                  <!-- XP Badge (animated) -->
-                  <span 
-                    v-if="task.xp_reward && task.completed" 
-                    class="text-xs px-2.5 py-1 rounded-lg font-bold inline-flex items-center gap-1 xp-badge"
-                    :style="{ backgroundColor: moodColor + '15', color: moodColor }"
-                  >
-                    <span class="xp-sparkle">✨</span> +{{ task.xp_reward }} XP
-                  </span>
-
-                  <!-- Priority Label (Game Style) -->
-                  <span 
-                    v-if="task.priority && !task.completed"
-                    class="text-[11px] px-2.5 py-1 rounded-lg font-bold flex-shrink-0 inline-flex items-center gap-1"
-                    :class="priorityLabelClass(task.priority)"
-                  >
-                    {{ priorityLabel(task.priority) }}
-                  </span>
-
-                  <!-- Actions (Show on hover) -->
-                  <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 px-4 sm:px-5 py-4">
+                  <div class="flex items-center gap-3 sm:gap-4 w-full">
+                    <!-- Expand -->
                     <button 
-                      v-if="!task.completed"
-                      @click="$emit('select-task', task)"
-                      class="text-xs px-3 py-1.5 rounded-lg font-bold transition-all hover:scale-105 active:scale-95"
-                      :style="{ backgroundColor: moodColor, color: '#000' }"
-                    >🎯 Fokus</button>
-                    <button 
-                      v-if="(!task.subtasks || task.subtasks.length === 0) && !task.completed"
-                      @click="breakdownTask(task)"
-                      :disabled="breakdownLoading[task.id]"
-                      class="text-xs px-3 py-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white transition-all"
+                      v-if="task.subtasks && task.subtasks.length > 0"
+                      @click="toggleExpand(task)"
+                      class="text-zinc-500 hover:text-white transition-all flex-shrink-0 duration-200"
+                      :class="{ 'rotate-90': task.expanded }"
                     >
-                      <span v-if="breakdownLoading[task.id]">⏳</span>
-                      <span v-else>✨ AI</span>
-                    </button>
-                    <button 
-                      @click="deleteTask(task)"
-                      class="text-xs p-2 rounded-lg hover:bg-red-500/20 text-zinc-600 hover:text-red-400 transition-all"
-                    >
-                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                       </svg>
                     </button>
+                    <div v-else class="w-5 flex-shrink-0"></div>
+
+                    <!-- State Icon -->
+                    <div class="flex-shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-sm"
+                      :class="taskStateClass(task)"
+                    >
+                      {{ taskStateIcon(task) }}
+                    </div>
+
+                    <!-- Checkbox -->
+                    <button 
+                      @click="toggleTask(task)"
+                      class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all flex-shrink-0 hover:scale-110 active:scale-90 check-btn"
+                      :style="{ 
+                        borderColor: task.completed ? moodColor : '#52525b',
+                        backgroundColor: task.completed ? moodColor : 'transparent',
+                        boxShadow: task.completed ? `0 0 10px ${moodColor}30` : 'none'
+                      }"
+                    >
+                      <span v-if="task.completed" class="text-black text-xs font-bold check-mark">✓</span>
+                    </button>
+
+                    <!-- Title + Progress -->
+                    <div class="flex-1 min-w-0">
+                      <span 
+                        class="text-sm sm:text-base font-medium block transition-all truncate"
+                        :class="task.completed ? 'line-through text-zinc-600' : 'text-zinc-200'"
+                      >{{ task.title }}</span>
+                      <!-- Deadline badge -->
+                      <span 
+                        v-if="task.deadline && !task.completed"
+                        class="text-[10px] text-zinc-500 mr-2 inline-flex items-center gap-1"
+                      >
+                        📅 {{ formatDeadline(task.deadline) }}
+                      </span>
+                    </div>
+
+                    <!-- XP Badge (animated) -->
+                    <span 
+                      v-if="task.xp_reward && task.completed" 
+                      class="text-[10px] sm:text-xs px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg font-bold inline-flex items-center gap-1 xp-badge"
+                      :style="{ backgroundColor: moodColor + '15', color: moodColor }"
+                    >
+                      <span class="xp-sparkle">✨</span> +{{ task.xp_reward }}
+                    </span>
+                  </div>
+
+                  <!-- Inline Progress Bar (████░░ style) -->
+                  <div v-if="task.subtasks && task.subtasks.length > 0" class="flex items-center gap-2 pl-14 sm:pl-0 sm:mt-1">
+                    <div class="flex items-center gap-0.5 text-[9px] sm:text-[11px] font-mono leading-none">
+                      <span v-for="i in Math.min(task.subtasks.length, 6)" :key="i" 
+                        :style="{ color: i <= completedSubtaskCount(task) ? moodColor : '#3f3f46' }"
+                      >█</span>
+                    </div>
+                    <span class="text-[10px] sm:text-[11px] font-semibold" :style="{ color: subtaskProgress(task) >= 100 ? '#22c55e' : moodColor }">{{ Math.round(subtaskProgress(task)) }}%</span>
+                  </div>
+
+                  <!-- Bottom Actions Row for Mobile / Right side for Desktop -->
+                  <div class="flex items-center justify-between sm:justify-end gap-2 pl-14 sm:pl-0 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity mt-2 sm:mt-0">
+                    <!-- Priority Label (Game Style) -->
+                    <span 
+                      v-if="task.priority && !task.completed"
+                      class="text-[10px] sm:text-[11px] px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg font-bold inline-flex items-center gap-1"
+                      :class="priorityLabelClass(task.priority)"
+                    >
+                      {{ priorityLabel(task.priority) }}
+                    </span>
+                    <div v-else class="flex-1 sm:hidden"></div>
+
+                    <div class="flex items-center gap-2">
+                      <button 
+                        v-if="!task.completed"
+                        @click="$emit('select-task', task)"
+                        class="text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 rounded-lg font-bold transition-all hover:scale-105 active:scale-95"
+                        :style="{ backgroundColor: moodColor, color: '#000' }"
+                      >🎯 Fokus</button>
+                      <button 
+                        @click="deleteTask(task)"
+                        class="text-xs p-1.5 sm:p-2 rounded-lg hover:bg-red-500/20 text-zinc-600 hover:text-red-400 transition-all"
+                      >
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -306,20 +294,20 @@
                   leave-to-class="max-h-0 opacity-0"
                 >
                   <div v-if="task.expanded && task.subtasks && task.subtasks.length > 0" class="overflow-hidden">
-                    <div class="px-5 pb-5 pt-0">
-                      <div class="w-full h-1 bg-zinc-800/50 rounded-full mb-3 overflow-hidden">
+                    <div class="px-4 sm:px-5 pb-5 pt-0">
+                      <div class="w-full h-1 bg-zinc-800/50 rounded-full mb-3 overflow-hidden ml-10 sm:ml-14">
                         <div class="h-full rounded-full transition-all duration-500" :style="{ width: subtaskProgress(task) + '%', backgroundColor: moodColor }"></div>
                       </div>
-                      <ul class="space-y-3 ml-7 border-l-2 border-zinc-800/50 pl-4">
+                      <ul class="space-y-3 ml-12 sm:ml-18 border-l-2 border-zinc-800/50 pl-4">
                         <li v-for="sub in task.subtasks" :key="sub.id" class="flex items-center gap-3">
                           <button 
                             @click="toggleSubtask(sub)"
-                            class="w-4 h-4 rounded-full border flex items-center justify-center transition-all flex-shrink-0 hover:scale-110"
+                            class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border flex items-center justify-center transition-all flex-shrink-0 hover:scale-110"
                             :style="{ borderColor: sub.completed ? moodColor : '#3f3f46', backgroundColor: sub.completed ? moodColor : 'transparent' }"
                           >
-                            <span v-if="sub.completed" class="text-black text-[10px] font-bold">✓</span>
+                            <span v-if="sub.completed" class="text-black text-[9px] sm:text-[10px] font-bold">✓</span>
                           </button>
-                          <span class="text-sm flex-1 transition-all" :class="sub.completed ? 'line-through text-zinc-600' : 'text-zinc-400'">{{ sub.title }}</span>
+                          <span class="text-[13px] sm:text-sm flex-1 transition-all" :class="sub.completed ? 'line-through text-zinc-600' : 'text-zinc-400'">{{ sub.title }}</span>
                         </li>
                       </ul>
                     </div>
@@ -333,20 +321,20 @@
           <button 
             v-if="filteredTasks.length > visibleCount"
             @click="showMore"
-            class="w-full text-center py-4 text-sm font-medium rounded-xl border border-zinc-800/40 hover:border-zinc-700 text-zinc-500 hover:text-white transition-all bg-zinc-900/20 hover:bg-zinc-900/40 mt-4 ml-14"
+            class="w-[calc(100%-40px)] sm:w-[calc(100%-56px)] text-center py-4 text-sm font-medium rounded-xl border border-zinc-800/40 hover:border-zinc-700 text-zinc-500 hover:text-white transition-all bg-zinc-900/20 hover:bg-zinc-900/40 mt-4 ml-10 sm:ml-14"
           >
             Tampilkan lagi ({{ filteredTasks.length - visibleCount }} lagi)
           </button>
 
           <!-- Dynamic Empty Space / End of List -->
-          <div v-if="filteredTasks.length <= visibleCount" class="ml-14 mt-6 mb-2">
-            <div class="flex items-center gap-4 p-5 rounded-2xl bg-zinc-900/20 border border-dashed border-zinc-800/40">
-              <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg" :style="{ backgroundColor: moodColor + '10' }">
+          <div v-if="filteredTasks.length <= visibleCount" class="ml-10 sm:ml-14 mt-6 mb-2">
+            <div class="flex items-center gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl bg-zinc-900/20 border border-dashed border-zinc-800/40">
+              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-base sm:text-lg" :style="{ backgroundColor: moodColor + '10' }">
                 {{ endOfListEmoji }}
               </div>
-              <div>
-                <p class="text-sm text-zinc-400 font-medium">{{ endOfListMessage }}</p>
-                <p class="text-[11px] text-zinc-600 mt-0.5">{{ endOfListSub }}</p>
+              <div class="min-w-0">
+                <p class="text-[13px] sm:text-sm text-zinc-400 font-medium truncate">{{ endOfListMessage }}</p>
+                <p class="text-[10px] sm:text-[11px] text-zinc-600 mt-0.5 truncate">{{ endOfListSub }}</p>
               </div>
             </div>
           </div>
@@ -385,6 +373,8 @@ const props = defineProps({
   mood: { type: Object, default: () => ({}) },
   token: { type: String, default: '' },
   mode: { type: String, default: null },
+  themeColor: { type: String, default: '#a855f7' },
+  themeColorRgb: { type: String, default: '168, 85, 247' },
   mutateUserStats: { type: Function, default: () => {} }
 });
 
@@ -396,7 +386,7 @@ const emit = defineEmits(['go-back', 'select-task', 'open-theme-selector', 'go-s
 
 // ---- Mood Theme (Mode-Based) ----
 const modeColors = { chill: '#10b981', focus: '#3b82f6', beast: '#ef4444' };
-const moodColor = computed(() => modeColors[props.mode] || props.mood?.color_hex || '#a855f7');
+const moodColor = computed(() => props.themeColor);
 
 // ---- State ----
 const tasks = ref([]);
@@ -844,9 +834,9 @@ const toggleSubtask = async (subtaskItem) => {
 
   // OPTIMISTIC stats update
   if (newStatus) {
-    props.mutateUserStats(10, 1);
+    props.mutateUserStats(20, 2);
   } else {
-    props.mutateUserStats(-10, -1);
+    props.mutateUserStats(-20, -2);
   }
 
   try {
@@ -863,7 +853,7 @@ const toggleSubtask = async (subtaskItem) => {
     console.error('Failed to toggle subtask:', error);
     subtaskItem.completed = !newStatus;
     // Revert stats
-    props.mutateUserStats(newStatus ? -10 : 10, newStatus ? -1 : 1);
+    props.mutateUserStats(newStatus ? -20 : 20, newStatus ? -2 : 2);
   }
 };
 

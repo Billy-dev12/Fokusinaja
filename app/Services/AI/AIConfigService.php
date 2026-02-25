@@ -13,8 +13,8 @@ class AIConfigService
 
         if (!empty($globalBaseUrl) && !empty($globalApiKey)) {
             // Ensure URL ends with v1/chat/completions if using OpenRouter or compatible
-            if (str_contains($globalBaseUrl, 'openrouter.ai') && !str_ends_with($globalBaseUrl, '/chat/completions')) {
-                $globalBaseUrl .= '/chat/completions';
+            if ((str_contains($globalBaseUrl, 'openrouter.ai') || str_contains($globalBaseUrl, 'nvidia.com')) && !str_ends_with($globalBaseUrl, '/chat/completions')) {
+                $globalBaseUrl = rtrim($globalBaseUrl, '/') . '/chat/completions';
             }
 
             return [

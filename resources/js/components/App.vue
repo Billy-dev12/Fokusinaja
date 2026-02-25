@@ -1,5 +1,11 @@
 <template>
-  <div class="min-h-screen w-full bg-black text-white font-sans antialiased overflow-x-hidden overflow-y-auto">
+  <div 
+    class="min-h-screen w-full bg-black text-white font-sans antialiased overflow-x-hidden overflow-y-auto theme-root"
+    :style="{
+      '--primary-clr': appFlow.themeColor,
+      '--primary-clr-rgb': appFlow.themeColorRgb
+    }"
+  >
     <transition name="fade" mode="out-in">
       <KeepAlive :include="['Dashboard', 'ShopPage']">
         <component 
@@ -26,6 +32,7 @@
           @go-shop="appFlow.currentView = 'shop'"
           @update-user="appFlow.checkAuth(false)"
           :themeColor="appFlow.themeColor"
+          :themeColorRgb="appFlow.themeColorRgb"
           :secondaryColor="appFlow.secondaryColor"
           :currentMoodId="appFlow.currentMood?.id"
           :user="appFlow.currentUser"

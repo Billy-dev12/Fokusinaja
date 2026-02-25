@@ -72,6 +72,58 @@ class AuthController extends Controller
         ]);
     }
 
+    public function googleLogin(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|string|email',
+            'name' => 'required|string',
+            'google_id' => 'required|string',
+            'avatar' => 'nullable|string',
+            'mood_id' => 'nullable|exists:moods,id',
+        ]);
+
+        // Find or create user
+        $user = User::where('google_id', $request->google_id)
+            ->orWhere('email', $request->email)
+            ->first();
+
+        if (!$user) {
+            $user = User::create([
+                'name' => $request->name,
+                'email' => $request->email,
+                'google_id' => $request->google_id,
+                'avatar' => $request->avatar,
+                'password' => null, // No password for social login
+                'level' => 1,
+                'xp' => 0,
+            ]);
+        } else {
+            // Update google_id and avatar if not set
+            $user->google_id = $request->google_id;
+            if ($request->avatar) {
+                $user->avatar = $request->avatar;
+            }
+            $user->save();
+        }
+
+        // Update mood if provided
+        if ($request->has('mood_id') && $request->mood_id) {
+            $user->current_mood_id = $request->mood_id;
+            $user->save();
+        }
+
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        $user->load(['currentMood', 'shopItems.item']);
+
+        return response()->json([
+            'message' => 'Google Login success',
+            'access_token' => $token,
+            'token_type' => 'Bearer',
+            'user' => $user,
+        ]);
+    }
+
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();

@@ -110,13 +110,26 @@ class AIChatController extends Controller
                 }
             }
 
-            // 3. Recent History (Limit 3 for token saving)
+            // 3. Recent History (Completed Tasks - HDD-ish)
             $recentTasks = Task::where('user_id', $user->id)
                 ->where('status', 'completed')
                 ->latest('updated_at')
                 ->limit(3)
                 ->pluck('title')
                 ->toArray();
+
+            // 4. RAM: Short-term Memory (Last 10 messages - 5 turns)
+            $ramLogs = AIChatLog::where('user_id', $user->id)
+                ->latest()
+                ->limit(10)
+                ->get()
+                ->reverse();
+
+            $chatHistory = [];
+            foreach ($ramLogs as $log) {
+                $chatHistory[] = ['role' => 'user', 'content' => $log->message];
+                $chatHistory[] = ['role' => 'model', 'content' => $log->response];
+            }
 
             // 4. Mood
             $mood = $user->currentMood?->name ?? 'Neutral';
@@ -125,7 +138,8 @@ class AIChatController extends Controller
             $context = [
                 'user' => $userContext,
                 'task' => $taskContext,
-                'history' => $recentTasks,
+                'history' => $recentTasks, // Accomplishments
+                'chat_history' => $chatHistory, // Conversations (RAM)
                 'mood' => $mood
             ];
 

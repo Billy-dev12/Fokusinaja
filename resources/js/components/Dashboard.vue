@@ -112,15 +112,7 @@
             <span class="tabular-nums">{{ user.f_coins || 0 }}</span>
           </button>
 
-          <button 
-            @click="showShop = true"
-            class="text-zinc-400 hover:text-white p-2 rounded-xl hover:bg-white/5 transition-all duration-200 hover:scale-110 active:scale-90"
-            title="XP Shop"
-          >
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>
-            </svg>
-          </button>
+
           <!-- User Menu Dropdown -->
           <div class="relative">
              <button 
@@ -129,10 +121,13 @@
              >
                 <span class="text-sm font-bold hidden md:block text-zinc-300">{{ userName }}</span>
                 <div 
-                   class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold transition-all duration-300 ring-2 ring-transparent hover:ring-opacity-50"
+                   class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold transition-all duration-300 ring-2 ring-transparent hover:ring-opacity-50 overflow-hidden"
                    :style="{ backgroundColor: moodColor + '25', color: moodColor, '--tw-ring-color': moodColor }"
                 >
-                   {{ (userName || 'U').charAt(0).toUpperCase() }}
+                   <img v-if="user.avatar" :src="user.avatar" :alt="userName" class="w-full h-full object-cover" />
+                   <template v-else>
+                      {{ (userName || 'U').charAt(0).toUpperCase() }}
+                   </template>
                 </div>
                 <svg class="w-3.5 h-3.5 text-zinc-500 transition-transform duration-300" :class="{ 'rotate-180': showUserMenu }" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
@@ -204,7 +199,10 @@
                     class="relative w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold shadow-lg overflow-hidden" 
                     :style="{ backgroundColor: moodColor + '20', color: moodColor, boxShadow: `0 0 20px ${moodColor}25` }"
                 >
-                     {{ (userName || 'U').charAt(0).toUpperCase() }}
+                     <img v-if="user.avatar" :src="user.avatar" :alt="userName" class="w-full h-full object-cover" />
+                     <template v-else>
+                        {{ (userName || 'U').charAt(0).toUpperCase() }}
+                     </template>
                 </div>
             </div>
             <div>
@@ -215,84 +213,86 @@
             </div>
         </div>
 
-        <!-- Menu -->
-        <div class="space-y-1 mb-8 relative z-10">
-            <div class="text-[10px] font-bold text-zinc-600 uppercase tracking-[0.2em] mb-3 px-3">MENU</div>
-            <button 
-                class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all duration-300 relative overflow-hidden sidebar-item-active" 
-                :style="{ backgroundColor: moodColor + '12', color: moodColor }"
-            >
-                <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-7 rounded-r-full" :style="{ backgroundColor: moodColor, boxShadow: `0 0 12px ${moodColor}60` }"></div>
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-                Dashboard
-            </button>
-            <button 
-                @click="$emit('view-all-tasks'); sidebarOpen = false" 
-                class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-all duration-200 group"
-            >
-                <svg class="w-4 h-4 opacity-50 group-hover:opacity-100 transition-all duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                Riwayat
-            </button>
-        </div>
-
-        <!-- Glowing Add Task Button -->
-        <div class="px-0 mb-8 relative z-10">
-             <button 
-                @click="$emit('add-task'); sidebarOpen = false"
-                class="w-full flex items-center justify-center gap-2 py-4 rounded-2xl font-bold text-sm text-white transition-all duration-300 hover:scale-[1.02] active:scale-95 group relative overflow-hidden"
-                :style="{ 
-                    background: `linear-gradient(135deg, ${moodColor}, ${moodColor}dd)`, 
-                    boxShadow: `0 8px 30px -5px ${moodColor}50, inset 0 1px 0 rgba(255,255,255,0.15)` 
-                }"
-            >
-                <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
-                <span class="relative z-10 flex items-center gap-2">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-                  Tambah Tugas
-                </span>
-            </button>
-        </div>
-
-        <!-- Stats Section -->
-        <div class="mt-auto relative z-10">
-            <div class="text-[10px] font-bold text-zinc-600 uppercase tracking-[0.2em] mb-4 px-3">STATISTIK</div>
-            
-            <!-- Level Progress -->
-            <div class="px-2 mb-6 p-3 rounded-2xl bg-white/[0.02] border border-white/5">
-                 <div class="flex items-center justify-between text-xs mb-2.5 font-medium">
-                    <span class="text-zinc-400">Progress Level</span>
-                    <span class="text-xs font-bold tabular-nums" :style="{ color: moodColor }">{{ Math.floor(xpPercent) }}%</span>
-                 </div>
-                 <div class="flex-1 bg-zinc-800/60 rounded-full h-2.5 overflow-hidden relative">
-                    <div 
-                        class="h-full rounded-full transition-all duration-700 relative overflow-hidden" 
-                        :style="{ width: xpPercent + '%', background: `linear-gradient(90deg, ${moodColor}cc, ${moodColor})` }"
-                    >
-                        <div class="absolute inset-0 xp-shimmer"></div>
-                    </div>
-                 </div>
-                 <div class="text-[10px] font-medium text-zinc-500 tracking-wide mt-2">{{ userXp }} / {{ xpToNextLevel }} XP</div>
+        <!-- Menu & Content (Scrollable) -->
+        <div class="flex-1 overflow-y-auto no-scrollbar space-y-8 pr-1 relative z-10">
+            <!-- Menu -->
+            <div class="space-y-1">
+                <div class="text-[10px] font-bold text-zinc-600 uppercase tracking-[0.2em] mb-3 px-3">MENU</div>
+                <button 
+                    class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition-all duration-300 relative overflow-hidden sidebar-item-active" 
+                    :style="{ backgroundColor: moodColor + '12', color: moodColor }"
+                >
+                    <div class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-7 rounded-r-full" :style="{ backgroundColor: moodColor, boxShadow: `0 0 12px ${moodColor}60` }"></div>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    Dashboard
+                </button>
+                <button 
+                    @click="$emit('view-all-tasks'); sidebarOpen = false" 
+                    class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-all duration-200 group"
+                >
+                    <svg class="w-4 h-4 opacity-50 group-hover:opacity-100 transition-all duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    Riwayat
+                </button>
             </div>
 
-            <!-- Quick Stats -->
-            <div class="space-y-2 px-2 mb-6">
-                 <div class="flex items-center gap-3 p-2.5 rounded-xl text-sm text-zinc-400 hover:bg-white/[0.03] transition-all duration-200 group">
-                    <svg class="w-4 h-4 text-orange-400 group-hover:scale-125 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2c.5 2.5 3 4 5 6-1 2-1 4 0 6-2 1-4 3-5 5-1-2-3-4-5-5 1-2 1-4 0-6 2-2 4.5-3.5 5-6z"/></svg>
-                    <span class="font-medium text-zinc-300 group-hover:text-white transition-colors">Streak {{ streakData.streak_days || 0 }} hari</span>
-                 </div>
-                 <div class="flex items-center gap-3 p-2.5 rounded-xl text-sm text-zinc-400 hover:bg-white/[0.03] transition-all duration-200 group">
-                    <svg class="w-4 h-4 text-emerald-400 group-hover:scale-125 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
-                    <span class="font-medium text-zinc-300 group-hover:text-white transition-colors">{{ tasksDoneToday }} tugas selesai</span>
-                 </div>
+            <!-- Glowing Add Task Button -->
+            <div class="px-0">
+                 <button 
+                    @click="$emit('add-task'); sidebarOpen = false"
+                    class="w-full flex items-center justify-center gap-2 py-4 rounded-2xl font-bold text-sm text-white transition-all duration-300 hover:scale-[1.02] active:scale-95 group relative overflow-hidden"
+                    :style="{ 
+                        background: `linear-gradient(135deg, ${moodColor}, ${moodColor}dd)`, 
+                        boxShadow: `0 8px 30px -5px ${moodColor}50, inset 0 1px 0 rgba(255,255,255,0.15)` 
+                    }"
+                >
+                    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
+                    <span class="relative z-10 flex items-center gap-2">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                      Tambah Tugas
+                    </span>
+                </button>
             </div>
-            
-            <!-- Separator -->
-            <div class="h-px bg-gradient-to-r from-transparent via-zinc-800 to-transparent mb-4 mx-2"></div>
 
-            <!-- Logout -->
+            <!-- Stats Section -->
+            <div>
+                <div class="text-[10px] font-bold text-zinc-600 uppercase tracking-[0.2em] mb-4 px-3">STATISTIK</div>
+                
+                <!-- Level Progress -->
+                <div class="px-2 mb-6 p-3 rounded-2xl bg-white/[0.02] border border-white/5">
+                     <div class="flex items-center justify-between text-xs mb-2.5 font-medium">
+                        <span class="text-zinc-400">Progress Level</span>
+                        <span class="text-xs font-bold tabular-nums" :style="{ color: moodColor }">{{ Math.floor(xpPercent) }}%</span>
+                     </div>
+                     <div class="flex-1 bg-zinc-800/60 rounded-full h-2.5 overflow-hidden relative">
+                        <div 
+                            class="h-full rounded-full transition-all duration-700 relative overflow-hidden" 
+                            :style="{ width: xpPercent + '%', background: `linear-gradient(90deg, ${moodColor}cc, ${moodColor})` }"
+                        >
+                            <div class="absolute inset-0 xp-shimmer"></div>
+                        </div>
+                     </div>
+                     <div class="text-[10px] font-medium text-zinc-500 tracking-wide mt-2">{{ userXp }} / {{ xpToNextLevel }} XP</div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="space-y-2 px-2">
+                     <div class="flex items-center gap-3 p-2.5 rounded-xl text-sm text-zinc-400 hover:bg-white/[0.03] transition-all duration-200 group">
+                        <svg class="w-4 h-4 text-orange-400 group-hover:scale-125 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2c.5 2.5 3 4 5 6-1 2-1 4 0 6-2 1-4 3-5 5-1-2-3-4-5-5 1-2 1-4 0-6 2-2 4.5-3.5 5-6z"/></svg>
+                        <span class="font-medium text-zinc-300 group-hover:text-white transition-colors">Streak {{ streakData.streak_days || 0 }} hari</span>
+                     </div>
+                     <div class="flex items-center gap-3 p-2.5 rounded-xl text-sm text-zinc-400 hover:bg-white/[0.03] transition-all duration-200 group">
+                        <svg class="w-4 h-4 text-emerald-400 group-hover:scale-125 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+                        <span class="font-medium text-zinc-300 group-hover:text-white transition-colors">{{ tasksDoneToday }} tugas selesai</span>
+                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logout (Fixed at bottom but outside scroll for prominence) -->
+        <div class="mt-4 pt-4 border-t border-white/5 relative z-10">
             <button 
               @click="handleLogout" 
-              class="w-full flex items-center gap-3 px-4 py-2.5 rounded-2xl text-sm font-medium text-zinc-500 hover:text-red-400 hover:bg-red-500/8 transition-all duration-200 group"
+              class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium text-zinc-500 hover:text-red-400 hover:bg-red-500/8 transition-all duration-200 group"
             >
                 <svg class="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                 Keluar
@@ -846,6 +846,7 @@ const props = defineProps({
   selectedTask: { type: Object, default: null },
   mode: { type: String, default: 'focus' },
   themeColor: { type: String, default: '#3b82f6' },
+  themeColorRgb: { type: String, default: '59, 130, 246' },
   mutateUserStats: { type: Function, default: () => {} }
 });
 

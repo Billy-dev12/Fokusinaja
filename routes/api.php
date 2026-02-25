@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\QuoteController;
 Route::middleware('throttle:40,1')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/google-login', [AuthController::class, 'googleLogin']);
     Route::post('/public/breakdown', [TaskController::class, 'publicBreakdown']);
     Route::get('/public/moods', [MoodController::class, 'index']);
 
@@ -58,6 +59,8 @@ Route::middleware(['auth:sanctum', 'throttle:40,1'])->group(function () {
     // XP Shop
     Route::get('/shop', [\App\Http\Controllers\Api\ShopController::class, 'index']);
     Route::post('/shop/buy', [\App\Http\Controllers\Api\ShopController::class, 'buy']);
+
+
 
     // AI Chat (Pay-Per-Chat)
     Route::post('/ai/chat', [\App\Http\Controllers\Api\AIChatController::class, 'chat']);
